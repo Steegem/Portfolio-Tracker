@@ -1,0 +1,15 @@
+# --- Web-Framework ---
+fastapi
+uvicorn[standard]
+
+# --- Datenbank (PostgreSQL) ---
+sqlalchemy
+psycopg2-binary
+
+# --- Konfiguration & Validierung ---
+pydantic
+pydantic-settings
+python-dotenv
+
+# --- HTTP-Client (ab v0.2 fuer Marktdaten) ---
+httpx
