@@ -89,8 +89,48 @@ class FinnhubProvider:
             return None
 
 
+class YahooProvider:
+    """Marktdaten ueber Yahoo Finance (via yfinance).
+
+    Deckt deutsche/europaeische Werte ab und liefert das mittlere
+    Analysten-Kursziel (targetMeanPrice). Kostenlos, aber inoffiziell –
+    fehlertolerant, gibt None zurueck wenn keine Daten verfuegbar sind.
+    Tagesveraenderung wird aus aktuellem Kurs und Vortagesschluss berechnet.
+    """
+
+    def get_quote(self, security) -> Optional[Quote]:
+        symbol = (getattr(security, "ticker", None) or "").strip()
+        if not symbol:
+            return None
+        try:
+            import yfinance as yf
+
+            info = yf.Ticker(symbol).info or {}
+            current = info.get("regularMarketPrice") or info.get("currentPrice")
+            if not current:
+                return None
+            current = float(current)
+            prev = info.get("regularMarketPreviousClose") or info.get("previousClose")
+            prev = float(prev) if prev else None
+            change_abs = (current - prev) if prev else None
+            change_pct = ((current - prev) / prev * 100) if prev else None
+            target = info.get("targetMeanPrice")
+            return Quote(
+                current=current,
+                previous_close=prev,
+                change_abs=change_abs,
+                change_pct=change_pct,
+                analyst_target=float(target) if target else None,
+            )
+        except Exception:
+            return None
+
+
 def get_provider() -> MarketDataProvider:
     """Liefert den konfigurierten Marktdaten-Provider."""
-    if settings.market_data_provider == "finnhub" and settings.finnhub_api_key:
+    provider = settings.market_data_provider.lower()
+    if provider == "yahoo":
+        return YahooProvider()
+    if provider == "finnhub" and settings.finnhub_api_key:
         return FinnhubProvider(settings.finnhub_api_key)
     return NullProvider()

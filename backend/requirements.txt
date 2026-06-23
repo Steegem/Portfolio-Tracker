@@ -11,5 +11,6 @@ pydantic
 pydantic-settings
 python-dotenv
 
-# --- HTTP-Client (ab v0.2 fuer Marktdaten) ---
-httpx
+# --- Marktdaten (v0.2) ---
+httpx          # Finnhub-Provider
+yfinance       # Yahoo-Finance-Provider (deutsche Werte + Analystenziele)
