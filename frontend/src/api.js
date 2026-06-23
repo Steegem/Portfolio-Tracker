@@ -19,4 +19,5 @@ export const api = {
   createTransaction: (data) => request('/transactions', { method: 'POST', body: JSON.stringify(data) }),
   deleteTransaction: (id) => request(`/transactions/${id}`, { method: 'DELETE' }),
   listPositions: () => request('/positions'),
+  listQuotes: () => request('/quotes'),
 };

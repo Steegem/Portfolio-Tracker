@@ -55,3 +55,14 @@ class PositionOut(BaseModel):
     invested: float            # Investiertes Kapital (Netto-Stueck * Ø-Einstand)
     total_buy_quantity: float
     total_sell_quantity: float
+
+
+class QuoteOut(BaseModel):
+    """Marktdaten zu einem Wertpapier (Live-Abfrage)."""
+    security_id: int
+    available: bool
+    current: Optional[float] = None
+    previous_close: Optional[float] = None
+    change_abs: Optional[float] = None
+    change_pct: Optional[float] = None
+    analyst_target: Optional[float] = None

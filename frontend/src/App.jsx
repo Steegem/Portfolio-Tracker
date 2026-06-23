@@ -7,6 +7,9 @@ import PositionsTable from './components/PositionsTable';
 export default function App() {
   const [positions, setPositions] = useState([]);
   const [transactions, setTransactions] = useState([]);
+  const [quotes, setQuotes] = useState({});       // security_id -> quote
+  const [quotesAt, setQuotesAt] = useState(null);  // Zeitstempel letzter Abruf
+  const [loadingQuotes, setLoadingQuotes] = useState(false);
   const [msg, setMsg] = useState(null);
 
   const reload = useCallback(async () => {
@@ -20,6 +23,25 @@ export default function App() {
   }, []);
 
   useEffect(() => { reload(); }, [reload]);
+
+  const refreshQuotes = async () => {
+    setLoadingQuotes(true);
+    try {
+      const list = await api.listQuotes();
+      const map = {};
+      list.forEach((q) => { map[q.security_id] = q; });
+      setQuotes(map);
+      setQuotesAt(new Date());
+      const missing = list.filter((q) => !q.available).length;
+      setMsg(missing
+        ? { kind: 'info', text: `Kurse aktualisiert. ${missing} Position(en) ohne Marktdaten (Ticker prüfen / Tarif).` }
+        : { kind: 'info', text: 'Kurse aktualisiert.' });
+    } catch (err) {
+      setMsg({ kind: 'error', text: `Kursabruf fehlgeschlagen: ${err.message}` });
+    } finally {
+      setLoadingQuotes(false);
+    }
+  };
 
   const createTransaction = async (data) => {
     await api.createTransaction(data);
@@ -39,20 +61,24 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <h1>Portfolio-Tracker <span className="ver">v0.1</span></h1>
-        <button className="btn ghost" onClick={reload}>Neu laden</button>
+        <h1>Portfolio-Tracker <span className="ver">v0.2</span></h1>
+        <div className="topbar-actions">
+          {quotesAt && <span className="muted small">Stand: {quotesAt.toLocaleTimeString('de-DE')}</span>}
+          <button className="btn primary" onClick={refreshQuotes} disabled={loadingQuotes}>
+            {loadingQuotes ? 'Lade Kurse…' : 'Kurse aktualisieren'}
+          </button>
+          <button className="btn ghost" onClick={reload}>Neu laden</button>
+        </div>
       </header>
 
       {msg && <div className={`banner ${msg.kind}`} onClick={() => setMsg(null)}>{msg.text}</div>}
 
-      <main className="layout">
-        <section className="col">
+      <main>
+        <PositionsTable positions={positions} quotes={quotes} />
+        <div className="layout">
           <TransactionForm onCreated={createTransaction} onError={(t) => setMsg({ kind: 'error', text: t })} />
           <TransactionsList transactions={transactions} onDelete={deleteTransaction} />
-        </section>
-        <section className="col">
-          <PositionsTable positions={positions} />
-        </section>
+        </div>
       </main>
     </div>
   );

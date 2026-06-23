@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.database import Base, engine
-from app.routers import positions, transactions
+from app.routers import positions, quotes, transactions
 
 # Tabellen anlegen (fuer v0.1 ausreichend; spaeter ggf. Alembic-Migrationen).
 Base.metadata.create_all(bind=engine)
@@ -29,6 +29,7 @@ app.add_middleware(
 
 app.include_router(transactions.router)
 app.include_router(positions.router)
+app.include_router(quotes.router)
 
 
 @app.get("/")
