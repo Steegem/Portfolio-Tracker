@@ -1,9 +1,9 @@
-"""SQLAlchemy-Modelle: Wertpapier und Transaktion."""
+"""SQLAlchemy-Modelle: Wertpapier, Transaktion und Steuer-Einstellungen."""
 import enum
 from datetime import date, datetime
 
 from sqlalchemy import (
-    Date, DateTime, Enum, ForeignKey, Numeric, String, func,
+    Boolean, Date, DateTime, Enum, ForeignKey, Integer, Numeric, String, func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -49,3 +49,15 @@ class Transaction(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     security: Mapped["Security"] = relationship(back_populates="transactions")
+
+
+class TaxSettings(Base):
+    """Steuereinstellungen (Singleton – immer genau eine Zeile, id=1)."""
+    __tablename__ = "tax_settings"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, default=1)
+    tax_year: Mapped[int] = mapped_column(Integer, default=2026)
+    kirchensteuer_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    kirchensteuer_rate: Mapped[float] = mapped_column(Numeric(5, 4), default=0.09)
+    pauschbetrag: Mapped[float] = mapped_column(Numeric(10, 2), default=1000.0)
+    pauschbetrag_used: Mapped[float] = mapped_column(Numeric(10, 2), default=0.0)

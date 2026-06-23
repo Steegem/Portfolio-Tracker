@@ -15,9 +15,17 @@ async function request(path, options = {}) {
 }
 
 export const api = {
+  // Transaktionen
   listTransactions: () => request('/transactions'),
   createTransaction: (data) => request('/transactions', { method: 'POST', body: JSON.stringify(data) }),
   deleteTransaction: (id) => request(`/transactions/${id}`, { method: 'DELETE' }),
+
+  // Positionen & Wertpapiere
   listPositions: () => request('/positions'),
   listQuotes: () => request('/quotes'),
+
+  // Steuermodul (v0.4)
+  getTaxSettings: () => request('/tax/settings'),
+  updateTaxSettings: (data) => request('/tax/settings', { method: 'PUT', body: JSON.stringify(data) }),
+  getTaxOverview: () => request('/tax/overview'),
 };

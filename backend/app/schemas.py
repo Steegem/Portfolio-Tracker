@@ -55,6 +55,8 @@ class PositionOut(BaseModel):
     invested: float            # Investiertes Kapital (Netto-Stueck * Ø-Einstand)
     total_buy_quantity: float
     total_sell_quantity: float
+    realized_gain: float = 0.0  # Realisierte G/V aus Verkaeufen (Durchschnittskosten)
+    total_fees: float = 0.0     # Summe aller Gebuehren (Kauf + Verkauf)
 
 
 class QuoteOut(BaseModel):
@@ -66,3 +68,33 @@ class QuoteOut(BaseModel):
     change_abs: Optional[float] = None
     change_pct: Optional[float] = None
     analyst_target: Optional[float] = None
+
+
+# --- Steuermodul (v0.4) ---
+
+class TaxSettingsIn(BaseModel):
+    """Einstellungen fuer die Steuerberechnung."""
+    tax_year: int = 2026
+    kirchensteuer_enabled: bool = False
+    kirchensteuer_rate: float = Field(0.09, ge=0, le=0.10)
+    pauschbetrag: float = Field(1000.0, ge=0)
+    pauschbetrag_used: float = Field(0.0, ge=0)
+
+
+class TaxSettingsOut(TaxSettingsIn):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+
+
+class TaxOverviewOut(BaseModel):
+    """Berechnete Steuerdaten fuer ein Jahr."""
+    tax_year: int
+    realized_gains: float       # Realisierte Gewinne (positiv)
+    realized_losses: float      # Realisierte Verluste (positiv, absoluter Betrag)
+    realized_net: float         # Netto nach Verlustverrechnung
+    pauschbetrag: float         # Sparer-Pauschbetrag
+    pauschbetrag_available: float  # Noch verfuegbar
+    taxable_amount: float       # Steuerpflichtiger Betrag
+    tax_rate: float             # Effektiver Steuersatz (Dezimal)
+    tax_rate_label: str         # z. B. "25% KESt + 5,5% Soli"
+    estimated_tax: float        # Geschaetzte Steuer

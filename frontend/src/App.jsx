@@ -3,6 +3,8 @@ import { api } from './api';
 import TransactionForm from './components/TransactionForm';
 import TransactionsList from './components/TransactionsList';
 import PositionsTable from './components/PositionsTable';
+import PortfolioSummary from './components/PortfolioSummary';
+import TaxModule from './components/TaxModule';
 
 export default function App() {
   const [positions, setPositions] = useState([]);
@@ -34,7 +36,7 @@ export default function App() {
       setQuotesAt(new Date());
       const missing = list.filter((q) => !q.available).length;
       setMsg(missing
-        ? { kind: 'info', text: `Kurse aktualisiert. ${missing} Position(en) ohne Marktdaten (Ticker prüfen / Tarif).` }
+        ? { kind: 'info', text: `Kurse aktualisiert. ${missing} Position(en) ohne Marktdaten (Ticker prüfen).` }
         : { kind: 'info', text: 'Kurse aktualisiert.' });
     } catch (err) {
       setMsg({ kind: 'error', text: `Kursabruf fehlgeschlagen: ${err.message}` });
@@ -61,7 +63,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <h1>Portfolio-Tracker <span className="ver">v0.2</span></h1>
+        <h1>Portfolio-Tracker <span className="ver">v0.4</span></h1>
         <div className="topbar-actions">
           {quotesAt && <span className="muted small">Stand: {quotesAt.toLocaleTimeString('de-DE')}</span>}
           <button className="btn primary" onClick={refreshQuotes} disabled={loadingQuotes}>
@@ -74,7 +76,9 @@ export default function App() {
       {msg && <div className={`banner ${msg.kind}`} onClick={() => setMsg(null)}>{msg.text}</div>}
 
       <main>
+        <PortfolioSummary positions={positions} quotes={quotes} />
         <PositionsTable positions={positions} quotes={quotes} />
+        <TaxModule positions={positions} quotes={quotes} />
         <div className="layout">
           <TransactionForm onCreated={createTransaction} onError={(t) => setMsg({ kind: 'error', text: t })} />
           <TransactionsList transactions={transactions} onDelete={deleteTransaction} />
